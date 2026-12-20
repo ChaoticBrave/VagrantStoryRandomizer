@@ -21,7 +21,7 @@ Enemies::Enemies() {
             
 }
 
-void Enemies::mapIterate(Reference_Files aRF, Add_Game& aGame, string aDecision, std::mt19937 aGen, string nextDecision, string mainDecision, string statDecision, string balDecision, bool patchDecision, string wolfDecision, string appenDecision, string baseEquDecision, string BEPDecision, string classDecision, string affDecision) {
+void Enemies::mapIterate(Reference_Files aRF, Add_Game& aGame, string aDecision, std::mt19937 aGen, string nextDecision, string mainDecision, string statDecision, string balDecision, bool patchDecision, string wolfDecision, string appenDecision, string baseEquDecision, string BEPDecision, string classDecision, string affDecision, bool telAnyDecision) {
     list<string> z = aRF.getZones();
     list<string> ez = aRF.getEneZones();
     list<string>::iterator zp = z.begin();
@@ -385,6 +385,9 @@ void Enemies::mapIterate(Reference_Files aRF, Add_Game& aGame, string aDecision,
                 if (cur_map == "MAP046.MPD" && patchDecision == true) {
                     m_file = aGame.getStringPath() + "\\MAPS\\PATCHED\\" + *ivmp;
                 }
+                if (cur_map == "MAP027.MPD" && telAnyDecision == true) {
+                    m_file = aGame.getStringPath() + "\\MAPS\\PATCHED\\" + *ivmp;
+                }
                 if (find(begin(ccr), end(ccr), cur_map) == end(ccr)) {
                     if (find(begin(bc), end(bc), cur_map) == end(bc)) {
                         acmap.open(m_file, ios::in | ios::out | ios::binary | ios::ate);
@@ -409,7 +412,7 @@ void Enemies::mapIterate(Reference_Files aRF, Add_Game& aGame, string aDecision,
                                 ene_at = acmap.tellg();
                                 ene_loc = acmap.get();
                                 ene_dist = std::uniform_int_distribution<>(0, (para_2 - 1));
-                                if ((ene_loc > (para_2 - 1)) == false && (cur_zone == "ZONE013.ZND" && (ene_loc < 5)) == false && (cur_zone == "ZONE015.ZND" && (ene_loc == 0)) == false && (cur_zone == "ZONE051.ZND" && (ene_loc > 2 && ene_loc < 21)) == false) {
+                                if ((ene_loc > (para_2 - 1)) == false && (cur_map != "MAP118.MPD") && (cur_map != "MAP317.MPD") && (cur_map != "MAP239.MPD") && (cur_map != "MAP244.MPD") && (cur_map != "MAP230.MPD") && (cur_zone == "ZONE013.ZND" && (ene_loc < 5)) == false && (cur_zone == "ZONE015.ZND" && (ene_loc == 0)) == false && (cur_zone == "ZONE051.ZND" && (ene_loc > 2 && ene_loc < 21)) == false) {
                                     ene = ene_loc;
                                     while (ene == ene_loc) {
                                         ene = ene_dist(aGen);
@@ -457,10 +460,6 @@ void Enemies::mapIterate(Reference_Files aRF, Add_Game& aGame, string aDecision,
                                             ene_dist = std::uniform_int_distribution<>(12, (para_2 - 1));
                                             ene = ene_dist(aGen);
                                         }
-                                        /*else if (cur_map == "MAP267.MPD" && ene == 0) {
-                                            ene_dist = std::uniform_int_distribution<>(1, (para_2 - 1));
-                                            ene = ene_dist(aGen);
-                                        }*/
                                         if (cur_zone == "ZONE013.ZND" && ene <= 4) {
                                             ene_dist = std::uniform_int_distribution<>(5, (para_2 - 1));
                                             ene = ene_dist(aGen);
@@ -519,16 +518,6 @@ void Enemies::mapIterate(Reference_Files aRF, Add_Game& aGame, string aDecision,
                                         else if (cur_zone == "ZONE048.ZND" && ene == 0) {
                                             ene_dist = std::uniform_int_distribution<>(1, (para_2 - 1));
                                             ene = ene_dist(aGen);
-                                            /*picker = std::uniform_int_distribution<>(1, 2);
-                                            choice = picker(aGen);
-                                            if (choice == 1) {
-                                                ene_dist = std::uniform_int_distribution<>(0, 9);
-                                                ene = ene_dist(aGen);
-                                            }
-                                            else {
-                                                ene_dist = std::uniform_int_distribution<>(11, (para_2 - 1));
-                                                ene = ene_dist(aGen);
-                                            }*/
                                         }
                                         else if (cur_zone == "ZONE049.ZND" && ene == 6) {
                                             picker = std::uniform_int_distribution<>(1, 2);

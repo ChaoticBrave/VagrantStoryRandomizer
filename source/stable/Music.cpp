@@ -94,7 +94,7 @@ void Music::areaMusic(Reference_Files aRF, Add_Game& aGame, std::mt19937 aGen) {
 	arMuBat.close();
 }
 
-void Music::musicRes(Reference_Files aRF, Add_Game& aGame) {
+void Music::musicRes(Reference_Files aRF, Add_Game& aGame, int patchId) {
 	string z_file;
 	string cur_zone;
 
@@ -113,7 +113,18 @@ void Music::musicRes(Reference_Files aRF, Add_Game& aGame) {
 	lizBat.open("lizCmd.cmd", std::ios::trunc);
 	lizBat << ("cd " + aGame.getStringPath() + " \n");
 	lizBat << "copy \"" + aGame.getWhole().string() + "\" \"Backup Game.bin\" \n" << std::endl;
-	lizBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Lizardman.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+	if (patchId == 0) {
+		lizBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\Lizardman.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+	}
+	else if (patchId == 3) {
+		lizBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\Liz+TelEarly.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+	}
+	else if (patchId == 4) {
+		lizBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\Liz+TelAny.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+	}
+	else {
+		lizBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\All.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+	}
 	lizBat.close();
 	cutMuBat.open("cutMuCmd.cmd", std::ios::trunc);
 	cutMuBat << ("cd " + aGame.getStringPath() + " \n");

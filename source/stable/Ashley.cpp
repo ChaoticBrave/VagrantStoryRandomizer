@@ -1528,7 +1528,7 @@ void Ashley::buildIterate(Reference_Files aRF, Add_Game& aGame, string aDecision
     }
     else if (aDecision == "H") {
         dist_1 = std::uniform_int_distribution<>(145, 155);
-        dist_2 = std::uniform_int_distribution<>(55, 65);
+        dist_2 = std::uniform_int_distribution<>(180, 190);
         dist_4 = std::uniform_int_distribution<>(145, 155);
         dist_5 = std::uniform_int_distribution<>(95, 105);
         dist_3 = std::uniform_int_distribution<>(50, 60);
@@ -1743,28 +1743,28 @@ void Ashley::buildIterate(Reference_Files aRF, Add_Game& aGame, string aDecision
     map.write(ch_val, 1);
     delete ch_val;
     if (aDecision == "A") {
-        stat = 6;
-    }
-    else if (aDecision == "B") {
-        stat = 12;
-    }
-    else if (aDecision == "C" || aDecision == "D") {
         stat = 8;
     }
-    else if (aDecision == "E") {
-        stat = 16;
-    }
-    else if (aDecision == "H") {
-        stat = 2;
-    }
-    else if (aDecision == "F") {
+    else if (aDecision == "B") {
         stat = 14;
     }
-    else if (aDecision == "G") {
+    else if (aDecision == "C" || aDecision == "D") {
         stat = 10;
     }
+    else if (aDecision == "E") {
+        stat = 18;
+    }
+    else if (aDecision == "H") {
+        stat = 4;
+    }
+    else if (aDecision == "F") {
+        stat = 16;
+    }
+    else if (aDecision == "G") {
+        stat = 12;
+    }
     else if (aDecision == "I") {
-        stat = 11;
+        stat = 13;
     }
     map.seekg(start + 37, ios::beg);
     stat_loc = map.tellg();
@@ -1774,10 +1774,10 @@ void Ashley::buildIterate(Reference_Files aRF, Add_Game& aGame, string aDecision
     map.write(ch_val, 1);
     delete ch_val;
     if (aDecision == "H") {
-        stat = 10;
+        stat = 11;
     }
     else {
-        stat = 0;
+        stat = 1;
     }
     map.seekg(start + 38, ios::beg);
     stat_loc = map.tellg();
@@ -1787,16 +1787,16 @@ void Ashley::buildIterate(Reference_Files aRF, Add_Game& aGame, string aDecision
     map.write(ch_val, 1);
     delete ch_val;
     if (aDecision == "A") {
-        stat = 0;
-    }
-    else if (aDecision == "B" || aDecision == "G") {
         stat = 254;
     }
+    else if (aDecision == "B" || aDecision == "G") {
+        stat = 252;
+    }
     else if (aDecision == "C" || aDecision == "D" || aDecision == "H" || aDecision == "I") {
-        stat = 255;
+        stat = 253;
     }
     else if (aDecision == "E" || aDecision == "F") {
-        stat = 253;
+        stat = 251;
     }
     map.seekg(start + 39, ios::beg);
     stat_loc = map.tellg();
@@ -2427,7 +2427,7 @@ void Ashley::buildIterate(Reference_Files aRF, Add_Game& aGame, string aDecision
     buiBat << (aRF.getTool() + " '" + aGame.getWhole().string() + "' /TITLE/TITLE.PRG" + " '" + ashEqu + "'") << std::endl;
 }
 
-void Ashley::breakArts(Reference_Files aRF, Add_Game& aGame, string aDecision, std::mt19937 aGen) {
+void Ashley::breakArts(Reference_Files aRF, Add_Game& aGame, string aDecision, std::mt19937 aGen, string secondDecision) {
     fstream brmap;
 
     streampos brloc;
@@ -2465,10 +2465,20 @@ void Ashley::breakArts(Reference_Files aRF, Add_Game& aGame, string aDecision, s
 
     if (aDecision == "Y") {
         dist_1 = std::uniform_int_distribution<>(25, 75);
-        dist_2 = std::uniform_int_distribution<>(10, 485);
     }
     else {
         dist_1 = std::uniform_int_distribution<>(0, 255);
+    }
+    if (secondDecision == "L") {
+        dist_2 = std::uniform_int_distribution<>(10, 30);
+    }
+    else if (secondDecision == "M") {
+        dist_2 = std::uniform_int_distribution<>(10, 485);
+    }
+    else if (secondDecision == "H") {
+        dist_2 = std::uniform_int_distribution<>(340, 485);
+    }
+    else {
         dist_2 = std::uniform_int_distribution<>(1, 999);
     }
 
@@ -2533,7 +2543,7 @@ void Ashley::breakArts(Reference_Files aRF, Add_Game& aGame, string aDecision, s
     brBat << (aRF.getTool() + " '" + aGame.getWhole().string() + "' /SLUS_010.40" + " '" + brFile + "'") << std::endl;
 }
 
-void Ashley::chainCost(Reference_Files aRF, Add_Game& aGame, std::mt19937 aGen) {
+void Ashley::chainCost(Reference_Files aRF, Add_Game& aGame, std::mt19937 aGen, string aDecision) {
     fstream chmap;
 
     streampos chloc;
@@ -2569,7 +2579,17 @@ void Ashley::chainCost(Reference_Files aRF, Add_Game& aGame, std::mt19937 aGen) 
 
     std::uniform_int_distribution<> dist;
 
-    vector<int> chdic = { 20, 54, 72, 95, 125, 165, 216, 283, 369, 482, 628, 818, 1066, 1387, 1805, 2349, 3055, 3973, 5167, 6719, 8737, 11359 };
+    vector<int> chdic;
+    
+    if (aDecision == "L") {
+        chdic = { 10, 27, 36, 47, 62, 82, 108, 141, 184, 241, 314, 409, 533, 693, 902, 1174, 1527, 1986, 2583, 3359, 4368, 5679 };
+    }
+    else if (aDecision == "H") {
+        chdic = { 30, 81, 108, 142, 187, 247, 324, 424, 553, 723, 942, 1227, 1599, 2080, 2707, 3523, 4582, 5959, 7750, 10078, 13105, 17038 };
+    }
+    else {
+        chdic = { 20, 54, 72, 95, 125, 165, 216, 283, 369, 482, 628, 818, 1066, 1387, 1805, 2349, 3055, 3973, 5167, 6719, 8737, 11359 };
+    }
 
     chmap.open(chFile, ios::in | ios::out | ios::binary | ios::ate);
     for (int s = 0; s < 22; s++) {
@@ -2755,4 +2775,44 @@ void Ashley::abiFrame(Reference_Files aRF, Add_Game& aGame, std::mt19937 aGen) {
     delete ch_val;
     afBat << (aRF.getTool() + " '" + aGame.getWhole().string() + "' /BATTLE/BATTLE.PRG" + " '" + afFile + "'") << std::endl;
 
+}
+
+void Ashley::earlyTeleport(Reference_Files aRF, Add_Game& aGame, int patchId) {
+    std::ofstream telBat;
+    telBat.open("eTelCmd.cmd", std::ios::trunc);
+    telBat << ("cd " + aGame.getStringPath() + " \n");
+    telBat << "copy \"" + aGame.getWhole().string() + "\" \"Backup Game.bin\" \n" << std::endl;
+    if (patchId == 1) {
+        telBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\Early_Teleport.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    else if (patchId == 3) {
+        telBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\Liz+TelEarly.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    else if (patchId == 5) {
+        telBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\TelAny+TelEarly.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    else {
+        telBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\All.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    telBat.close();
+}
+
+void Ashley::teleportAnywhere(Reference_Files aRF, Add_Game& aGame, int patchId) {
+    std::ofstream anyBat;
+    anyBat.open("aTelCmd.cmd", std::ios::trunc);
+    anyBat << ("cd " + aGame.getStringPath() + " \n");
+    anyBat << "copy \"" + aGame.getWhole().string() + "\" \"Backup Game.bin\" \n" << std::endl;
+    if (patchId == 2) {
+        anyBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\Teleport_Anywhere.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    else if (patchId == 4) {
+        anyBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\Liz+TelAny.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    else if (patchId == 5) {
+        anyBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\TelAny+TelEarly.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    else {
+        anyBat << ("Patches\\xdelta3-3.1.0-i686.exe -d -f -s \"Backup Game.bin\" Patches\\All.xdelta \"" + aGame.getWhole().string() + "\" \n") << std::endl;
+    }
+    anyBat.close();
 }

@@ -13,7 +13,7 @@ Both old stable and experimental builds can be found here:
 https://mega.nz/folder/wFV3CTzQ#NPZK8E4Wy-c_98T4n2DMTQ
 
 ## Latest version
-* 0.9.2.0 (25/08/2026): Made stat randomization more flexible. Added the option for Ashley to use ultimate spells. Gave the option to randomize frame windows (stable).
+* 0.9.3.0 (20/12/2026): Had maps which lag or crash depending on enemies assigned to it no longer randomize. Allowed the option to start with teleportation and/or the option to teleport anywhere. Ashley starts with much more MP if you use the Staff build. UI has been reworded and restructured to be more intuitive in areas. You have more flexibility as to the rates when Battle Abilities and Break Arts are learned. Ashley builds are adjusted to have Bronze equipment modifiers (stable).  
 
 ## To Do
 If you wish to keep up-to-date with this project and what will be updated short-term, a link to the Trello can be found below:
@@ -31,7 +31,7 @@ If you make any alterations to the source code and you want to bring your projec
 * Enemy Equipment Class Stats: Randomizes the enemy's equipment class values.
 * Enemy Equipment Affinity Stats: Randomizes the enemy's equipment affinity values.
 * Enemy Equipment Blunt/Edged/Piercing Stats: Randomizes the enemy's equipment blunt, edged, and piercing values.
-* Enemy Appendages: Randomizes the values of enemy appendages.
+* Enemy Body Parts: Randomizes the values of enemy body parts.
 * Drops: Randomizes what each enemy drops. This will only apply to the random drops of an enemy. Guaranteed drops are unaltered to prevent softlocks.
 * Balance Item Stats: Makes the randomized stats of weapons, blades, grips, gems, shields, and armour in chests less extreme. Blade, grip and gem stats will also be adjusted by area in the story.
 * Balance Item Quantities: Balances the quantities for items found in chests to be more like what is found in the vanilla game.
@@ -57,7 +57,8 @@ If you make any alterations to the source code and you want to bring your projec
 * Open World: Gives Ashley access to every key and sigil at the start of the game.
 * Ashley Build: Creates a starting build for Ashley based on a chosen weapon type. More details can be found on the randomizer GitHub repository wiki.
 * Break Art Costs: Randomizes the costs to learn and use Break Arts.
-* Balance Break Art Costs: Balances the possible values for Break Art costs.
+* Balance Break Art Damage Costs: Balances the possible values for Break Art damage costs.
+* Break Art Learning Threshold: Lets you choose the rates when Ashley learns Break Arts.
 * Area Music: Randomizes the music that plays in areas. More information can be found on the wiki.
 * Restore Cut Music: Has "Lea Monde", "Lizardman", and "Within the City Walls" play for their appropriate areas and bosses.
 * Boss Music: Randomizes the music that plays on boss fights.
@@ -65,9 +66,12 @@ If you make any alterations to the source code and you want to bring your projec
 * Blade Cost Stat: Randomizes the damage cost stat of blades in chests.
 * Fandango Cost Stat: Randomizes the damage cost stat of the Fandango.
 * Chain Ability Learning Costs: Randomizes the number of chains needed to learn each battle ability.
+* Chain Ability Learning Threshold: Lets you choose the rates when Ashley learns battle abilities.
 * Chain Ability Damage Costs: Randomizes the risk costs needed to use each chain ability.
 * Learn Ultimate Spells: Replaces the Level 4 versions of elemental spells with ultimate spells used by enemies.
 * Ability Time Frames: Randomizes the number of frames you have to use a chain or defense ability.
+* Teleport Immediately: Allows Ashley to teleport right from the start.
+* All Teleport Locations: Allows Ashley to teleport to any other save point in the game right from the start. Yes, you can go right to The Atrium if you wish.
 
 ## Zenith options
 * Free Teleport
@@ -94,6 +98,9 @@ Because there are two versions of the scene when Ashley encounters the Lizardmen
 
 Model sizes can not be changed outside of RAM editing.
 
+## AI Policy
+AI was not used to create the randomizer. This is in no way, shape, or form vibe coded. The one slight exception was for the Teleport Immediately parameter. The opcode I needed to add to the appropriate room was selected based on information from another user who had used AI to reverse engineer them. There was no further use of AI in any other part of the process though. 
+
 ## Contact
 If you queries about the project, the best places to contact me are either one of my two Discord servers or my Twitter DMs.
 
@@ -107,15 +114,12 @@ Bluesky:
 https://bsky.app/profile/chaoticbrave.bsky.social
 
 Twitter:
-
 https://twitter.com/ChaoticBrave
 
 Tumblr:
-
 https://www.tumblr.com/chaoticbraves-workshop
 
 Ko-fi:
-
 https://ko-fi.com/chaoticbrave
 
 ## Credits
@@ -130,12 +134,13 @@ https://ko-fi.com/chaoticbrave
 * cebix: Creator of psximager, which is used for mpd file replacement in builds starting from v0.3.0.0.
 * The Xenogears Perfect Works Build team: For very kindly providing the patcher code which is used in the GUI.
 * ser-pounce: For the Rood Reverse project.
+* Daemeous: For providing the correct opcode needed for the Teleport Immediately parameter.
 ### Testing and Feedback
 * NoharOSP: For being at hand to test this locally.
 * mayaktheunholy: For discovering several errors with pre-0.5.1.0 builds.
 * benjamin champion: Discovered that grips can be randomized in chests.
 * Taterz: Discovered the Ghost crashes in the Catacombs, as well as several other bugs.
-* Optrin: For discovering dll dependency errors and many, many, many other bugs.
+* Optrin: For discovering dll dependency errors and many, many, many, many other bugs and UI issues.
 * Another_Bloody_Wolf: For discovering the "untitled", enemy drop and Time Trial boss bugs, as well for suggesting the stat balance idea.
 * Overlord Kego: For suggesting the option to keep randomized equipment stats.
 * vagrant18: For suggesting the equipment consistency option.

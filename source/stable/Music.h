@@ -22,6 +22,6 @@ private:
 public:
 	Music();
 	void areaMusic(Reference_Files aRF, Add_Game& aGame, std::mt19937 aGen);
-	void musicRes(Reference_Files aRF, Add_Game& aGame);
+	void musicRes(Reference_Files aRF, Add_Game& aGame, int patchId);
 	void bossMusic(Reference_Files aRF, Add_Game& aGame, std::mt19937 aGen, string gPath, bool lChoice);
 };

@@ -42,6 +42,15 @@
 #define IDM_BUILD9  				   9021
 #define IDM_BUILD10  				   9022
 #define IDM_BUILD11  				   9023
+#define IDM_DROPDOWN3  				   9024
+#define IDM_BRTHRES1  				   9025
+#define IDM_BRTHRES2  				   9026
+#define IDM_BRTHRES3  				   9027
+#define IDM_BRTHRES4  				   9028
+#define IDM_DROPDOWN4  				   9029
+#define IDM_CHTHRES1  				   9030
+#define IDM_CHTHRES2  				   9031
+#define IDM_CHTHRES3  				   9032
 
 
 // Next default values for new objects

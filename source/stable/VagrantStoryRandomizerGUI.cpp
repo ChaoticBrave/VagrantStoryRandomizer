@@ -86,6 +86,8 @@ HWND quant;
 HWND ashMisc;
 HWND ashMiscQua;
 HWND ashThres;
+HWND brThres;
+HWND chThres;
 HWND zenTel;
 HWND zenAnal;
 HWND zenMan;
@@ -95,6 +97,8 @@ HWND zenQui;
 HWND ashBuild;
 HWND areaMusic;
 HWND cutRes;
+HWND telEar;
+HWND telAny;
 HWND bossMusic;
 //HWND cusAsh;
 HWND randomizeButton;
@@ -123,10 +127,13 @@ int runAsh;
 int runMisc;
 int runZen;
 int runMus;
+int runETel;
+int runATel;
 int point;
 int winWidth = 1110;
 int winHeight = 540;
-int g_liz;
+int odd;
+int patchId;
 unsigned int cusSeedI = NULL;
 void placeButtons();
 void setWin(HWND hWnd);
@@ -159,6 +166,8 @@ bool pa_break = false;
 bool pa_balBreak = false;
 bool pa_areaMus = false;
 bool pa_cutRes = false;
+bool pa_telEar = false;
+bool pa_telAny = false;
 bool pa_bossMus = false;
 bool pa_drops = false;
 bool pa_balance = false;
@@ -184,6 +193,8 @@ bool pa_ulSpell = false;
 bool pa_abFrame = false;
 bool pa_chainD = false;
 bool is_lizard = false;
+bool is_eteleport = false;
+bool is_ateleport = false;
 //bool pa_cusAsh = false;
 bool cusSeedU = false;
 bool freshPick = false;
@@ -220,9 +231,13 @@ string choiceZenQui = "N";
 string choiceAshMisc = "N";
 string choiceAshMiscQua = "N";
 string choiceAshThres = "N";
+string choiceBrThres = "N";
+string choiceChThres = "N";
 string choiceAshBuild = "V";
 string choiceAreaMus = "N";
 string choiceCutRes = "N";
+string choiceTelEar = "N";
+string choiceTelAny = "N";
 string choiceBossMus = "N";
 string choiceIcy = "N";
 string choiceRiskC = "N";
@@ -303,6 +318,8 @@ double ashBuX;
 double zenBuX;
 double droBuY;
 double thresBuY;
+double baThresBuY;
+double chThresBuY;
 double ashBuiBuY;
 double fanCoBuY;
 double breakBuY;
@@ -336,7 +353,7 @@ double miscHeadY;
 double progBaX;
 double progBaY;
 double mul;
-streampos liz_loc;
+streampos odd_loc;
 
 char* ch_val;
 
@@ -557,10 +574,47 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                                 EnableWindow(butRos[4], TRUE);
                                 game.open(path, ios::in | ios::out | ios::binary | ios::ate);
                                 game.seekg(3478738, ios::beg);
-                                liz_loc = game.tellg();
-                                g_liz = game.get();
-                                if (g_liz == 164) {
+                                odd_loc = game.tellg();
+                                odd = game.get();
+                                if (odd == 164) {
                                     is_lizard = true;
+                                    is_eteleport = false;
+                                    is_ateleport = false;
+                                }
+                                else if (odd == 172) {
+                                    is_lizard = false;
+                                    is_eteleport = true;
+                                    is_ateleport = false;
+                                }
+                                else if (odd == 44) {
+                                    is_lizard = false;
+                                    is_eteleport = false;
+                                    is_ateleport = true;
+                                }
+                                else if (odd == 160) {
+                                    is_lizard = true;
+                                    is_eteleport = true;
+                                    is_ateleport = false;
+                                }
+                                else if (odd == 32) {
+                                    is_lizard = true;
+                                    is_eteleport = false;
+                                    is_ateleport = true;
+                                }
+                                else if (odd == 40) {
+                                    is_lizard = false;
+                                    is_eteleport = true;
+                                    is_ateleport = true;
+                                }
+                                else if (odd == 32) {
+                                    is_lizard = true;
+                                    is_eteleport = false;
+                                    is_ateleport = true;
+                                }
+                                else if (odd == 28) {
+                                    is_lizard = true;
+                                    is_eteleport = true;
+                                    is_ateleport = true;
                                 }
                                 game.close();
                             }
@@ -608,6 +662,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 LRESULT balBrticked = SendMessage(balBreak, BM_GETCHECK, NULL, NULL);
                 LRESULT areaMusticked = SendMessage(areaMusic, BM_GETCHECK, NULL, NULL);
                 LRESULT cutResticked = SendMessage(cutRes, BM_GETCHECK, NULL, NULL);
+                LRESULT telAnyticked = SendMessage(telAny, BM_GETCHECK, NULL, NULL);
+                LRESULT telEarticked = SendMessage(telEar, BM_GETCHECK, NULL, NULL);
                 LRESULT bossMusticked = SendMessage(bossMusic, BM_GETCHECK, NULL, NULL);
                 LRESULT ashticked = SendMessage(ashley, BM_GETCHECK, NULL, NULL);
                 LRESULT balAshticked = SendMessage(balAshley, BM_GETCHECK, NULL, NULL);
@@ -782,11 +838,13 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     pa_break = true;
                     choiceBr = "Y";
                     EnableWindow(butRos[butRos.size() - 10], true);
+                    EnableWindow(butRos[butRos.size() - 17], true);
                 }
                 else {
                     pa_break = false;
                     choiceBr = "N";
                     EnableWindow(butRos[butRos.size() - 10], false);
+                    EnableWindow(butRos[butRos.size() - 17], false);
                 }
                 if (balBrticked == BST_CHECKED) {
                     pa_balBreak = true;
@@ -815,10 +873,89 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 if (cutResticked == BST_CHECKED) {
                     pa_cutRes = true;
                     choiceCutRes = "Y";
+                    if (pa_telEar == true && pa_telAny == true) {
+                        patchId = 6;
+                    }
+                    else if (pa_telEar == true && pa_telAny == false) {
+                        patchId = 3;
+                    }
+                    else if (pa_telEar == false && pa_telAny == true) {
+                        patchId = 4;
+                    }
+                    else {
+                        patchId = 0;
+                    }
                 }
                 else {
                     pa_cutRes = false;
                     choiceCutRes = "N";
+                    if (pa_telEar == true && pa_telAny == true) {
+                        patchId = 5;
+                    }
+                    else if (pa_telEar == true && pa_telAny == false) {
+                        patchId = 1;
+                    }
+                    else if (pa_telEar == false && pa_telAny == true) {
+                        patchId = 2;
+                    }
+                }
+                if (telEarticked == BST_CHECKED) {
+                    pa_telEar = true;
+                    choiceTelEar = "Y";
+                    if (pa_cutRes == true && pa_telAny == true) {
+                        patchId = 6;
+                    }
+                    else if (pa_cutRes == true && pa_telAny == false) {
+                        patchId = 3;
+                    }
+                    else if (pa_cutRes == false && pa_telAny == true) {
+                        patchId = 5;
+                    }
+                    else {
+                        patchId = 1;
+                    }
+                }
+                else {
+                    pa_telEar = false;
+                    choiceTelEar = "N";
+                    if (pa_cutRes == true && pa_telAny == true) {
+                        patchId = 4;
+                    }
+                    else if (pa_cutRes == true && pa_telAny == false) {
+                        patchId = 0;
+                    }
+                    else if (pa_cutRes == false && pa_telAny == true) {
+                        patchId = 2;
+                    }
+                }
+                if (telAnyticked == BST_CHECKED) {
+                    pa_telAny = true;
+                    choiceTelAny = "Y";
+                    if (pa_cutRes == true && pa_telEar == true) {
+                        patchId = 6;
+                    }
+                    else if (pa_cutRes == true && pa_telEar == false) {
+                        patchId = 4;
+                    }
+                    else if (pa_cutRes == false && pa_telEar == true) {
+                        patchId = 5;
+                    }
+                    else {
+                        patchId = 2;
+                    }
+                }
+                else {
+                    pa_telAny = false;
+                    choiceTelAny = "N";
+                    if (pa_cutRes == true && pa_telEar == true) {
+                        patchId = 3;
+                    }
+                    else if (pa_cutRes == true && pa_telEar == false) {
+                        patchId = 0;
+                    }
+                    else if (pa_cutRes == false && pa_telEar == true) {
+                        patchId = 1;
+                    }
                 }
                 if (ashticked == BST_CHECKED) {
                     pa_ashley = true;
@@ -917,10 +1054,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 if (chainTicked == BST_CHECKED) {
                     pa_chainL = true;
                     choiceChainL = "Y";
+                    EnableWindow(butRos[butRos.size() - 18], true);
                 }
                 else {
                     pa_chainL = false;
                     choiceChainL = "N";
+                    EnableWindow(butRos[butRos.size() - 18], false);
                 }
                 if (ulSpellTicked == BST_CHECKED) {
                     pa_ulSpell = true;
@@ -1050,7 +1189,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             case IDM_RANDOMIZE:
             {
                 bool changed = false;
-                choices = "." + choiceAbFrame + choiceUlSpell + choiceAshBEP + choiceAshAff + choiceAshCla + choiceCheBEP + choiceCheAff + choiceCheCla + choiceAppen + choiceEBEP + choiceEEA + choiceEEC + choiceEBE + choiceRiskA + choiceRiskC + choiceChainD + choiceChainL + choiceIcy + choiceBossMus + choiceCutRes + choiceAreaMus + choiceBalBr + choiceBr + choiceO + choiceMM + choiceAshBuild + choiceAshThres + choiceAshMiscQua + choiceAshMisc + choiceZenQui + choiceZenBoss + choiceZenDrop + choiceZenMan + choiceZenAnal + choiceZenTel + choiceQuant + choiceFan + choiceBalAsh + choiceAsh + choiceBe + choiceSt + choiceM + choiceE + choiceChe + choiceA + choiceD + choiceB + choiceK + choiceC;
+                choices = "." + choiceChThres + choiceBrThres + choiceTelAny + choiceTelEar + choiceAbFrame + choiceUlSpell + choiceAshBEP + choiceAshAff + choiceAshCla + choiceCheBEP + choiceCheAff + choiceCheCla + choiceAppen + choiceEBEP + choiceEEA + choiceEEC + choiceEBE + choiceRiskA + choiceRiskC + choiceChainD + choiceChainL + choiceIcy + choiceBossMus + choiceCutRes + choiceAreaMus + choiceBalBr + choiceBr + choiceO + choiceMM + choiceAshBuild + choiceAshThres + choiceAshMiscQua + choiceAshMisc + choiceZenQui + choiceZenBoss + choiceZenDrop + choiceZenMan + choiceZenAnal + choiceZenTel + choiceQuant + choiceFan + choiceBalAsh + choiceAsh + choiceBe + choiceSt + choiceM + choiceE + choiceChe + choiceA + choiceD + choiceB + choiceK + choiceC;
                 int count = 0;
                 for (int i = 0; i < choices.length(); i++) {
                     if (choices[i] != 'N' && choices[i] != 'V') {
@@ -1092,23 +1231,70 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     ag.makeGen(seedChoice, choices);
                 }
                 finGen = ag.getGen();
-                if (pa_areaMus || pa_cutRes || pa_bossMus) {
+                if (pa_cutRes) {
+                    changed = true;
+                    Music mus_res = Music();
+                    SetCursor(LoadCursor(NULL, IDC_WAIT));
+                    SendMessage(prog, PBM_STEPIT, 0, 0);
+                    if (patchId > 2) {
+                        SendMessage(prog, PBM_STEPIT, 0, 0);
+                        if (patchId == 3) {
+                            is_eteleport = true;
+                        }
+                        else if (patchId == 4) {
+                            is_ateleport = true;
+                        }
+                        else if (patchId == 6) {
+                            SendMessage(prog, PBM_STEPIT, 0, 0);
+                            is_eteleport = true;
+                            is_ateleport = true;
+                        }
+                    }
+                    remove("lizCmd.cmd");
+                    remove("cutMuCmd.cmd");
+                    SetWindowTextA(hWnd, "Restoring cut tracks...");
+                    mus_res.musicRes(rf, ag, patchId);
+                    runMus = system("cmd.exe start /min /c lizCmd.cmd");
+                    runMus = system("cmd.exe start /min /c cutMuCmd.cmd");
+                    remove("lizCmd.cmd");
+                    remove("cutMuCmd.cmd");
+                    SetWindowTextA(hWnd, "Cut music restored");
+                    is_lizard = true;
+                }
+                if (pa_telEar && !pa_cutRes) {
+                    changed = true;
+                    SetCursor(LoadCursor(NULL, IDC_WAIT));
+                    SendMessage(prog, PBM_STEPIT, 0, 0);
+                    if (pa_telAny) {
+                        SendMessage(prog, PBM_STEPIT, 0, 0);
+                        is_ateleport = true;
+                    }
+                    remove("eTelCmd.cmd");
+                    SetWindowTextA(hWnd, "Making Teleport Early...");
+                    Ashley teleporter = Ashley();
+                    teleporter.earlyTeleport(rf, ag, patchId);
+                    runETel = system("cmd.exe start /min /c eTelCmd.cmd");
+                    remove("eTelCmd.cmd");
+                    SetWindowTextA(hWnd, "Ashley can Teleport right away!");
+                    is_eteleport = true;
+                }
+                if (pa_telAny && (!pa_cutRes && !pa_telEar)) {
+                    changed = true;
+                    SetCursor(LoadCursor(NULL, IDC_WAIT));
+                    SendMessage(prog, PBM_STEPIT, 0, 0);
+                    remove("aTelCmd.cmd");
+                    SetWindowTextA(hWnd, "Letting Ashley Teleport Anywhere...");
+                    Ashley globetrotter = Ashley();
+                    globetrotter.teleportAnywhere(rf, ag, patchId);
+                    runATel = system("cmd.exe start /min /c aTelCmd.cmd");
+                    remove("aTelCmd.cmd");
+                    SetWindowTextA(hWnd, "Ashley can Teleport anywhere!");
+                    is_ateleport = true;
+                }
+                if (pa_areaMus || pa_bossMus) {
                     changed = true;
                     Music mus_rando = Music();
                     SetCursor(LoadCursor(NULL, IDC_WAIT));
-                    if (pa_cutRes) {
-                        SendMessage(prog, PBM_STEPIT, 0, 0);
-                        remove("lizCmd.cmd");
-                        remove("cutMuCmd.cmd");
-                        SetWindowTextA(hWnd, "Restoring cut tracks...");
-                        mus_rando.musicRes(rf, ag);
-                        runMus = system("cmd.exe start /min /c lizCmd.cmd");
-                        runMus = system("cmd.exe start /min /c cutMuCmd.cmd");
-                        remove("lizCmd.cmd");
-                        remove("cutMuCmd.cmd");
-                        SetWindowTextA(hWnd, "Cut music restored");
-                        is_lizard = true;
-                    }
                     if (pa_areaMus) {
                         SendMessage(prog, PBM_STEPIT, 0, 0);
                         remove("arMuCmd.cmd");
@@ -1239,11 +1425,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 if (pa_chainL) {
                     SendMessage(prog, PBM_STEPIT, 0, 0);
                     changed = true;
+                    if (choiceChThres != "N") {
+                        SendMessage(prog, PBM_STEPIT, 0, 0);
+                    }
                     remove("chCmd.cmd");
                     Ashley chain_learn = Ashley();
                     SetCursor(LoadCursor(NULL, IDC_WAIT));
                     SetWindowTextA(hWnd, "Randomizing Chain Ability Learning Costs...");
-                    chain_learn.chainCost(rf, ag, finGen);
+                    chain_learn.chainCost(rf, ag, finGen, choiceChThres);
                     runAsh = system("cmd.exe start /min /c chCmd.cmd");
                     remove("chCmd.cmd");
                     SetWindowTextA(hWnd, "Chain Ability Learning Costs Randomized");
@@ -1316,12 +1505,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     if (choiceBalBr == "Y") {
                         SendMessage(prog, PBM_STEPIT, 0, 0);
                     }
+                    if (choiceBrThres != "N") {
+                        SendMessage(prog, PBM_STEPIT, 0, 0);
+                    }
                     changed = true;
                     remove("breakCmd.cmd");
                     Ashley breakArtCosts = Ashley();
                     SetCursor(LoadCursor(NULL, IDC_WAIT));
                     SetWindowTextA(hWnd, "Randomizing Break Art costs...");
-                    breakArtCosts.breakArts(rf, ag, choiceBalBr, finGen);
+                    breakArtCosts.breakArts(rf, ag, choiceBalBr, finGen, choiceBrThres);
                     runBreak = system("cmd.exe start /min /c breakCmd.cmd");
                     remove("breakCmd.cmd");
                     SetWindowTextA(hWnd, "Break Art costs randomized");
@@ -1357,7 +1549,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     Chests che_ran = Chests();
                     SetCursor(LoadCursor(NULL, IDC_WAIT));
                     SetWindowTextA(hWnd, "Randomizing chests...");
-                    che_ran.mapIterate(rf, ag, finGen, choiceB, choiceK, choiceC, choiceQuant, is_lizard, choiceRiskC, choiceCheCla, choiceCheAff, choiceCheBEP);
+                    che_ran.mapIterate(rf, ag, finGen, choiceB, choiceK, choiceC, choiceQuant, is_lizard, choiceRiskC, choiceCheCla, choiceCheAff, choiceCheBEP, is_ateleport);
                     runChe = system("cmd.exe start /min /c cheCmd.cmd");
                     remove("cheCmd.cmd");
                     SetWindowTextA(hWnd, "Chests randomized");
@@ -1401,7 +1593,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     Enemies ene_ran = Enemies();
                     SetCursor(LoadCursor(NULL, IDC_WAIT));
                     SetWindowTextA(hWnd, "Randomizing enemies...");
-                    ene_ran.mapIterate(rf, ag, choiceD, finGen, choiceM, choiceE, choiceSt, choiceBe, is_lizard, choiceIcy, choiceAppen, choiceEBE, choiceEBEP, choiceEEC, choiceEEA);
+                    ene_ran.mapIterate(rf, ag, choiceD, finGen, choiceM, choiceE, choiceSt, choiceBe, is_lizard, choiceIcy, choiceAppen, choiceEBE, choiceEBEP, choiceEEC, choiceEEA, is_ateleport);
                     runEne = system("cmd.exe start /min /c eneCmd.cmd");
                     remove("eneCmd.cmd");
                     SetWindowTextA(hWnd, "Enemies randomized");
@@ -1490,6 +1682,74 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                         if (cusSeedS != "") {
                             istringstream iss(cusSeedS);
                             iss >> cusSeedI;
+                            seedFile.seekg(-55, ios::end);
+                            address = seedFile.tellg();
+                            point = seedFile.get();
+                            if (point != 78) {
+                                if (point == 76) {
+                                    choiceChThres = "L";
+                                    SetWindowText(chThres, L"Low");
+                                }
+                                else if (point == 72) {
+                                    choiceChThres = "H";
+                                    SetWindowText(chThres, L"High");
+                                }
+                                LRESULT tickchab = SendMessage(chainL, BM_SETCHECK, BST_CHECKED, 0);
+                                pa_chainL = true;
+                                choiceChainL = "Y";
+                            }
+                            else {
+                                choiceChThres = "N";
+                                SetWindowText(chThres, L"Default");
+                            }
+                            seedFile.seekg(-54, ios::end);
+                            address = seedFile.tellg();
+                            point = seedFile.get();
+                            if (point != 78) {
+                                if (point == 76) {
+                                    choiceBrThres = "L";
+                                    SetWindowText(brThres, L"10 - 30");
+                                }
+                                else if (point == 77) {
+                                    choiceBrThres = "M";
+                                    SetWindowText(brThres, L"10 - 485");
+                                }
+                                else if (point == 72) {
+                                    choiceBrThres = "H";
+                                    SetWindowText(brThres, L"340 - 485");
+                                }
+                                LRESULT tickbrart = SendMessage(breakA, BM_SETCHECK, BST_CHECKED, 0);
+                                pa_break = true;
+                                choiceBr = "Y";
+                            }
+                            else {
+                                choiceBrThres = "N";
+                                SetWindowText(brThres, L"Default");
+                            }
+                            seedFile.seekg(-53, ios::end);
+                            address = seedFile.tellg();
+                            point = seedFile.get();
+                            if (point == 89) {
+                                LRESULT tickateleport = SendMessage(telAny, BM_SETCHECK, BST_CHECKED, 0);
+                                pa_telAny = true;
+                                choiceTelAny = "Y";
+                            }
+                            else {
+                                pa_telAny = true;
+                                choiceTelAny = "Y";
+                            }
+                            seedFile.seekg(-52, ios::end);
+                            address = seedFile.tellg();
+                            point = seedFile.get();
+                            if (point == 89) {
+                                LRESULT ticketeleport = SendMessage(telEar, BM_SETCHECK, BST_CHECKED, 0);
+                                pa_telEar = true;
+                                choiceTelEar = "Y";
+                            }
+                            else {
+                                pa_telEar = true;
+                                choiceTelEar = "Y";
+                            }
                             seedFile.seekg(-51, ios::end);
                             address = seedFile.tellg();
                             point = seedFile.get();
@@ -1724,10 +1984,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                                 LRESULT tickchainL = SendMessage(chainL, BM_SETCHECK, BST_CHECKED, 0);
                                 pa_chainL = true;
                                 choiceChainL = "Y";
+                                EnableWindow(butRos[butRos.size() - 18], true);
                             }
                             else {
                                 pa_chainL = false;
                                 choiceChainL = "N";
+                                EnableWindow(butRos[butRos.size() - 18], false);
                             }
                             seedFile.seekg(-34, ios::end);
                             address = seedFile.tellg();
@@ -1803,11 +2065,13 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                                 pa_break = true;
                                 choiceBr = "Y";
                                 EnableWindow(butRos[butRos.size() - 10], true);
+                                EnableWindow(butRos[butRos.size() - 17], true);
                             }
                             else {
                                 pa_break = false;
                                 choiceBr = "N";
                                 EnableWindow(butRos[butRos.size() - 10], false);
+                                EnableWindow(butRos[butRos.size() - 17], false);
                             }
                             seedFile.seekg(-28, ios::end);
                             address = seedFile.tellg();
@@ -2366,6 +2630,58 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 ranBoxLock();
             }
             break;
+            case IDM_DROPDOWN3:
+            {
+                MessageBox(hWnd, L"Select a threshold by clicking on the arrow to the right.", L"Choose a threshold", MB_OK);
+            }
+            break;
+            case IDM_BRTHRES1:
+            {
+                SetWindowText(brThres, L"Default");
+                choiceBrThres = "N";
+            }
+            break;
+            case IDM_BRTHRES2:
+            {
+                SetWindowText(brThres, L"10 - 30");
+                choiceBrThres = "L";
+            }
+            break;
+            case IDM_BRTHRES3:
+            {
+                SetWindowText(brThres, L"10 - 485");
+                choiceBrThres = "M";
+            }
+            break;
+            case IDM_BRTHRES4:
+            {
+                SetWindowText(brThres, L"340 - 485");
+                choiceBrThres = "H";
+            }
+            break;
+            case IDM_DROPDOWN4:
+            {
+                MessageBox(hWnd, L"Select a threshold by clicking on the arrow to the right.", L"Choose a threshold", MB_OK);
+            }
+            break;
+            case IDM_CHTHRES1:
+            {
+                SetWindowText(chThres, L"Default");
+                choiceChThres = "N";
+            }
+            break;
+            case IDM_CHTHRES2:
+            {
+                SetWindowText(chThres, L"Low");
+                choiceChThres = "L";
+            }
+            break;
+            case IDM_CHTHRES3:
+            {
+                SetWindowText(chThres, L"High");
+                choiceChThres = "H";
+            }
+            break;
             case IDM_ABOUT:
                 DialogBox(hInst, MAKEINTRESOURCE(IDD_ABOUTBOX), hWnd, About);
                 break;
@@ -2417,6 +2733,37 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_BUILD9, L"Staff");
                 AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_BUILD10, L"Crossbow");
                 AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_BUILD11, L"Random");
+
+                TrackPopupMenu(hSplitMenu, TPM_LEFTALIGN | TPM_TOPALIGN, pt.x, pt.y, 0, hWnd, NULL);
+                //return TRUE;
+            }
+            else if (pDropDown->hdr.hwndFrom == GetDlgItem(hWnd, 9024))
+            {
+                POINT pt;
+                pt.x = pDropDown->rcButton.left;
+                pt.y = pDropDown->rcButton.bottom;
+                ClientToScreen(pDropDown->hdr.hwndFrom, &pt);
+
+                HMENU hSplitMenu = CreatePopupMenu();
+                AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_BRTHRES1, L"Default");
+                AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_BRTHRES2, L"10 - 30");
+                AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_BRTHRES3, L"10 - 485");
+                AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_BRTHRES4, L"340 - 485");
+                
+                TrackPopupMenu(hSplitMenu, TPM_LEFTALIGN | TPM_TOPALIGN, pt.x, pt.y, 0, hWnd, NULL);
+                //return TRUE;
+            }
+            else if (pDropDown->hdr.hwndFrom == GetDlgItem(hWnd, 9029))
+            {
+                POINT pt;
+                pt.x = pDropDown->rcButton.left;
+                pt.y = pDropDown->rcButton.bottom;
+                ClientToScreen(pDropDown->hdr.hwndFrom, &pt);
+
+                HMENU hSplitMenu = CreatePopupMenu();
+                AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_CHTHRES1, L"Default");
+                AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_CHTHRES2, L"Low");
+                AppendMenu(hSplitMenu, MF_BYPOSITION, (UINT_PTR)IDM_CHTHRES3, L"High");
 
                 TrackPopupMenu(hSplitMenu, TPM_LEFTALIGN | TPM_TOPALIGN, pt.x, pt.y, 0, hWnd, NULL);
                 //return TRUE;
@@ -2573,6 +2920,10 @@ void placeButtons() {
     butRos.emplace_back(chainD);
     butRos.emplace_back(ulSpell);
     butRos.emplace_back(abFrame);
+    butRos.emplace_back(telEar);
+    butRos.emplace_back(telAny);
+    butRos.emplace_back(chThres);
+    butRos.emplace_back(brThres);
     butRos.emplace_back(cheBEP);
     butRos.emplace_back(cheAff);
     butRos.emplace_back(cheClass);
@@ -2620,7 +2971,7 @@ void makeButtons(HWND hWnd) {
     droBuX = 0.275 * mul;
     droBuY = 0.315 * mul; 
     thresBuY = 0.4925 * mul;
-    ashBuiBuY = 0.778 * mul;
+    ashBuiBuY = 0.665 * mul;
     eneAffBuY = 0.545 * mul;
     fanCoBuY = 0.6045 * mul;
     eneAppBuY = 0.66 * mul;
@@ -2636,6 +2987,8 @@ void makeButtons(HWND hWnd) {
     revBuX = 0.8925 * mul;
     zenQuiBuY = 0.4875 * mul;
     brArCoBuX = 1.4575 * mul;
+    baThresBuY = 0.32 * mul;
+    chThresBuY = 0.435 * mul;
 
     openGame = CreateWindow(L"BUTTON", L"Open Game", WS_BORDER | WS_CHILD | WS_VISIBLE, (int)(xCor * opBuX), (int)(yCor * opBuY), 90 * mul, 25 * mul, hWnd, (HMENU)101, hInst, NULL);
     randomizeButton = CreateWindow(L"BUTTON", L"Randomize", WS_BORDER | WS_CHILD | WS_VISIBLE, (int)(xCor * opBuX), (int)(yCor * ranBuY), 90 * mul, 25 * mul, hWnd, (HMENU)9003, hInst, NULL);
@@ -2648,10 +3001,12 @@ void makeButtons(HWND hWnd) {
     maiden = CreateWindow(L"BUTTON", L"Mandatory Iron Maiden", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * areaBuX), (int)(yCor * modBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     openW = CreateWindow(L"BUTTON", L"Open World", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * areaBuX), (int)(yCor * droBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     breakA = CreateWindow(L"BUTTON", L"Break Art Costs", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * enBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    balBreak = CreateWindow(L"BUTTON", L"Balance Break Art Costs", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * modBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    balBreak = CreateWindow(L"BUTTON", L"Balance BA Damage Costs", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * modBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     areaMusic = CreateWindow(L"BUTTON", L"Area Music", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * areaMusBuX), (int)(yCor * enBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     bossMusic = CreateWindow(L"BUTTON", L"Boss Music", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * areaMusBuX), (int)(yCor * droBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     cutRes = CreateWindow(L"BUTTON", L"Restore Cut Music", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * areaMusBuX), (int)(yCor * modBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    telEar = CreateWindow(L"BUTTON", L"Teleport Immediately", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * areaBuX), (int)(yCor * enStBuY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    telAny = CreateWindow(L"BUTTON", L"All Teleport Locations", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * areaBuX), (int)(yCor * baseEneEquY), 130 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     drops = CreateWindow(L"BUTTON", L"Drops", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * droBuY), 110 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     balance = CreateWindow(L"BUTTON", L"Balance Item Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * cheBuX), (int)(yCor * zenQuiBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     keep = CreateWindow(L"BUTTON", L"Item Base Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * cheBuX), (int)(yCor * modBuY), 110 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
@@ -2667,7 +3022,7 @@ void makeButtons(HWND hWnd) {
     eneEquClass = CreateWindow(L"BUTTON", L"Equipment Class Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * zenQuiBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     eneEquAff = CreateWindow(L"BUTTON", L"Equipment Affinity Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * eneAffBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     eneEquBEP = CreateWindow(L"BUTTON", L"Equipment BEP Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * fanCoBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    eneEquApp = CreateWindow(L"BUTTON", L"Appendages", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * eneAppBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    eneEquApp = CreateWindow(L"BUTTON", L"Body Parts", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * eneAppBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     balEneStat = CreateWindow(L"BUTTON", L"Balance Enemy Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * balEneBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     icyWolf = CreateWindow(L"BUTTON", L"Ice Wolf", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * enBuX), (int)(yCor * wolfBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     ashley = CreateWindow(L"BUTTON", L"Ashley's Base Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * enBuY), 110 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
@@ -2676,10 +3031,10 @@ void makeButtons(HWND hWnd) {
     ashBEP = CreateWindow(L"BUTTON", L"Ashley's BEP Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * enStBuY), 110 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     balAshley = CreateWindow(L"BUTTON", L"Balance Ashley's Stats", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * baseEneEquY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     fandango = CreateWindow(L"BUTTON", L"Fandango Blade and Grip", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * eneAffBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    chainL = CreateWindow(L"BUTTON", L"Chain Ability Learning Costs", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * droBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    chainD = CreateWindow(L"BUTTON", L"Chain Ability Damage Costs", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * enStBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    ulSpell = CreateWindow(L"BUTTON", L"Learn Ultimate Spells", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * baseEneEquY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    abFrame = CreateWindow(L"BUTTON", L"Ability Time Frames", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * zenQuiBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    chainL = CreateWindow(L"BUTTON", L"Chain Ability Learning Costs", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * enStBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    chainD = CreateWindow(L"BUTTON", L"Chain Ability Damage Costs", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * zenQuiBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    ulSpell = CreateWindow(L"BUTTON", L"Learn Ultimate Spells", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * eneAffBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    abFrame = CreateWindow(L"BUTTON", L"Ability Time Frames", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * brArCoBuX), (int)(yCor * fanCoBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     quant = CreateWindow(L"BUTTON", L"Balance Item Quantities", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * cheBuX), (int)(yCor * eneAffBuY), 180 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     zenTel = CreateWindow(L"BUTTON", L"Free Teleport", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * zenBuX), (int)(yCor * enBuY), 120 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     zenAnal = CreateWindow(L"BUTTON", L"Perfect Analyze Hit Rate", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * zenBuX), (int)(yCor * modBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
@@ -2687,10 +3042,12 @@ void makeButtons(HWND hWnd) {
     zenDrop = CreateWindow(L"BUTTON", L"New Drop System", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * zenBuX), (int)(yCor * enStBuY), 180 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     zenBoss = CreateWindow(L"BUTTON", L"Warlock Grimoire Drops", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * zenBuX), (int)(yCor * baseEneEquY), 180 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     zenQui = CreateWindow(L"BUTTON", L"Buffless Blades and Gremlins", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * zenBuX), (int)(yCor * zenQuiBuY), 180 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    ashMisc = CreateWindow(L"BUTTON", L"Ashley's Misc Items", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * eneAppBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
-    ashMiscQua = CreateWindow(L"BUTTON", L"Misc Item Quantities", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * balEneBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    ashMisc = CreateWindow(L"BUTTON", L"Ashley's Misc Items", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * balEneBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
+    ashMiscQua = CreateWindow(L"BUTTON", L"Misc Item Quantities", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * ashBuX), (int)(yCor * wolfBuY), 150 * mul, 25 * mul, hWnd, (HMENU)9002, hInst, NULL);
     ashThres = CreateWindow(L"BUTTON", L"Ashley Stat Threshold", WS_CHILD | WS_VISIBLE | BS_SPLITBUTTON, (int)(xCor * ashBuX), (int)(yCor * thresBuY), 135 * mul, 20 * mul, hWnd, (HMENU)9007, hInst, NULL);
     ashBuild = CreateWindow(L"BUTTON", L"Ashley Build", WS_CHILD | WS_VISIBLE | BS_SPLITBUTTON, (int)(xCor * ashBuX), (int)(yCor * ashBuiBuY), 135 * mul, 20 * mul, hWnd, (HMENU)9012, hInst, NULL);
+    brThres = CreateWindow(L"BUTTON", L"BA Learning Threshold", WS_CHILD | WS_VISIBLE | BS_SPLITBUTTON, (int)(xCor * brArCoBuX), (int)(yCor * baThresBuY), 135 * mul, 20 * mul, hWnd, (HMENU)9024, hInst, NULL);
+    chThres = CreateWindow(L"BUTTON", L"CA Learning Threshold", WS_CHILD | WS_VISIBLE | BS_SPLITBUTTON, (int)(xCor * brArCoBuX), (int)(yCor * chThresBuY), 135 * mul, 20 * mul, hWnd, (HMENU)9029, hInst, NULL);
     //cusAsh = CreateWindow(L"BUTTON", L"Add Gem and Shield Data", WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, (int)(xCor * 0.275), (int)(yCor * 0.7375), 140, 25, hWnd, (HMENU)9002, hInst, NULL);
 }
 
@@ -2864,8 +3221,7 @@ void toolTipMaker(HWND hWnd) {
     HWND breakArtTip = toolGen(breakArtTipDesc, hWnd, breakA);
     char balBreakTipDesc[] =
         "Balances the Break Arts randomizer so that HP\n"
-        "costs range from 25 to 75, and kill costs range\n"
-        "from 10 to 485.";
+        "costs range from 25 to 75.";
     HWND balBreakTip = toolGen(balBreakTipDesc, hWnd, balBreak);
     char areaMusicTipDesc[] =
         "Randomizes the music that plays in areas.\n"
@@ -2896,12 +3252,12 @@ void toolTipMaker(HWND hWnd) {
         "ability.";
     HWND chainDTip = toolGen(chainDDesc, hWnd, chainD);
     char riskCDesc[] =
-        "Randomizes the stat expended when a blade\n"
-        "deals damage.";
+        "Randomizes the stat used, like RISK or MP, when\n"
+        "a blade deals damage.";
     HWND rishCTip = toolGen(riskCDesc, hWnd, riskChe);
     char riskADesc[] =
-        "Randomizes the stat expended when the\n"
-        "Fandango deals damage.";
+        "Randomizes the stat used, like RISK or MP, when\n"
+        "the Fandango deals damage.";
     HWND rishATip = toolGen(riskADesc, hWnd, riskAsh);
     char eneBaseEquTipDesc[] =
         "Randomizes the values of enemy weapons,\n"
@@ -2924,7 +3280,7 @@ void toolTipMaker(HWND hWnd) {
     HWND eneEquBEPTip = toolGen(eneEquBEPTipDesc, hWnd, eneEquBEP);
     char eneAppTipDesc[] =
         "Randomizes the stats of enemy\n"
-        "appendages.";
+        "body parts.";
     HWND eneAppTip = toolGen(eneAppTipDesc, hWnd, eneEquApp);
     char cheClassTipDesc[] =
         "Randomizes the class data values of\n"
@@ -2958,11 +3314,27 @@ void toolTipMaker(HWND hWnd) {
         "Randomizes the time window to react to chain\n"
         "and defense abilities.";
     HWND ashAbFraTip = toolGen(ashAbFraTipDesc, hWnd, abFrame);
+    char telEarTipDesc[] =
+        "Allows Ashley to teleport right from the\n"
+        "start of the game.";
+    HWND telEarTip = toolGen(telEarTipDesc, hWnd, telEar);
+    char telAnyTipDesc[] =
+        "Allows Ashley to teleport to any room with\n"
+        "a save point upon learning the ability.";
+    HWND telAnyTip = toolGen(telAnyTipDesc, hWnd, telAny);
+    char brThresTipDesc[] =
+        "Choose the minimum and maximum enemy\n"
+        "kills needed to learn Break Arts.";
+    HWND brThresTip = toolGen(brThresTipDesc, hWnd, brThres);
+    char chThresTipDesc[] =
+        "Choose how quickly Ashley can learn new\n"
+        "abilities.";
+    HWND chThresTip = toolGen(chThresTipDesc, hWnd, chThres);
 }
 
 void ranBoxLock() {
     bool checkFound = false;
-    for (int i = 5; i < butRos.size() - 16; i++) {
+    for (int i = 5; i < butRos.size() - 18; i++) {
         LRESULT boxticked = SendMessage(butRos[i], BM_GETCHECK, NULL, NULL);
         if ((boxticked == BST_CHECKED || choiceAshBuild != "V") && gamePathFound) {
             checkFound = true;
@@ -2984,7 +3356,7 @@ void checkBoxLock() {
     bool found;
     if (gamePathFound) {
         found = true;
-        for (int i = 1; i < butRos.size() - 16; i++) {
+        for (int i = 1; i < butRos.size() - 18; i++) {
             EnableWindow(butRos[i], found);
             ranBoxLock();
         }
@@ -3002,16 +3374,6 @@ void checkBoxLock() {
 
 void revertCode(HWND hWnd) {
     SetWindowTextA(hWnd, "Reverting to vanilla...");
-    /*if (is_lizard) {
-        revBat.open("revCmd.cmd", std::ios::trunc);
-        revBat << ("cd " + ag.getStringPath() + " \n");
-        revBat << "copy \"" + ag.getWhole().string() + "\" \"Backup Game.bin\" \n" << std::endl;
-        revBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
-        revBat.close();
-        runRev = system("cmd.exe /c revCmd.cmd");
-        remove("revCmd.cmd");
-        is_lizard = false;
-    }*/
     game.open(path, ios::in | ios::out | ios::binary | ios::ate);
     ch_val = new char(31);
     game.seekp(258798096, ios::beg);
@@ -3146,11 +3508,39 @@ void revertCode(HWND hWnd) {
     vanBat << ("xcopy /s /y \"" + ag.getStringPath() + "\\BACKUP\\ZENITH_QOL\\\" \"" + ag.getStringPath() + "\\ZENITH_QOL\\\"") << std::endl;
     vanBat << ("xcopy /s /y \"" + ag.getStringPath() + "\\BACKUP\\MISC\\\" \"" + ag.getStringPath() + "\\MISC\\\"") << std::endl;
     vanBat << ("xcopy /s /y \"" + ag.getStringPath() + "\\BACKUP\\PATCHED\\\" \"" + ag.getStringPath() + "\\MAPS\\PATCHED\\\"") << std::endl;
-    if (is_lizard) {
+    if (is_lizard || is_eteleport || is_ateleport) {
         vanBat << ("cd " + ag.getStringPath() + " \n");
         vanBat << "copy \"" + ag.getWhole().string() + "\" \"Backup Game.bin\" \n" << std::endl;
-        vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
-        is_lizard = false;
+        if (is_lizard && is_eteleport && is_ateleport) {
+            vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert7.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
+        }
+        else if (!is_lizard && is_eteleport && is_ateleport) {
+            vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert6.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
+        }
+        else if (is_lizard && !is_eteleport && is_ateleport) {
+            vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert5.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
+        }
+        else if (is_lizard && is_eteleport && !is_ateleport) {
+            vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert4.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
+        }
+        else if (!is_lizard && !is_eteleport && is_ateleport) {
+            vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert3.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
+        }
+        else if (!is_lizard && is_eteleport && !is_ateleport) {
+            vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert2.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
+        }
+        else if (is_lizard && !is_eteleport && !is_ateleport) {
+            vanBat << ("Patches\\xdelta3-3.1.0-i686.exe -d  -f -s \"Backup Game.bin\" Patches\\Revert1.xdelta \"" + ag.getWhole().string() + "\" \n") << std::endl;
+        }
+        if (is_lizard) {
+            is_lizard = false;
+        }
+        if (is_eteleport) {
+            is_eteleport = false;
+        }
+        if (is_ateleport) {
+            is_ateleport = false;
+        }        
     }
     vanBat.close();
     runRev = system("cmd.exe /c vanCmd.cmd");
